@@ -1,12 +1,16 @@
-# /video-edit - Claude Code 動画編集自動化
+# /video-edit - 動画編集自動化
 
 素材動画を渡すだけで、書き起こし → 無音カット → テロップ生成 → 出力まで自動で処理します。
+
+2つのモードがあります:
+- Claude Code版: `/video-edit` コマンドで対話的に使う (テロップの修正指示も日本語でOK)
+- スタンドアロン版: `video-edit.sh` でClaude Codeなしでも使える
 
 ## セットアップ (macOS)
 
 ```bash
 # 1. このフォルダをダウンロード
-git clone https://github.com/YOUR_REPO/video-edit-skill.git
+git clone https://github.com/tkoyama0712/video-edit-skill.git
 cd video-edit-skill
 
 # 2. セットアップスクリプトを実行
@@ -95,6 +99,45 @@ SRTファイルを直接編集して再焼き付けもできます:
 | 30分 | ~6分 | ~45秒 |
 
 上記は書き起こし時間のみ。全体の処理時間はエンコードを含めて2-3倍程度。
+
+## スタンドアロン版 (Claude Codeなし)
+
+Claude Codeを持っていない人は `video-edit.sh` を直接使えます:
+
+```bash
+# 基本
+./video-edit.sh input.mp4
+
+# 英語の動画
+./video-edit.sh input.mp4 --lang en
+
+# 高速モード (精度は下がる)
+./video-edit.sh input.mp4 --model base
+
+# 無音カットなし
+./video-edit.sh input.mp4 --no-silence-cut
+
+# ショート動画も生成
+./video-edit.sh input.mp4 --short
+
+# テロップの色を黄色に
+./video-edit.sh input.mp4 --font-color FFFF00
+
+# テロップだけ再焼き付け (SRTを手動編集した後)
+./video-edit.sh burn transcript.srt cut.mp4
+```
+
+### テロップのAI校正 (オプション)
+
+ANTHROPIC_API_KEYを設定すると、テロップをClaude APIで自動校正します:
+
+```bash
+export ANTHROPIC_API_KEY="sk-ant-..."
+./video-edit.sh input.mp4
+```
+
+APIキーがない場合はAI校正をスキップし、Whisperの生出力をそのまま使います。
+テロップはSRTファイルをテキストエディタで手動編集して再焼き付けできます。
 
 ## 手動セットアップ (Linux / Windows WSL)
 
